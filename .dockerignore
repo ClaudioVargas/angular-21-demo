@@ -1,0 +1,32 @@
+# Dependencias locales
+node_modules/
+.npm/
+
+# Carpetas de compilación e histórico
+dist/
+.angular/
+
+# Logs de error
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Configuraciones de Git y editor
+.git/
+.gitignore
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Archivos de pruebas y cobertura
+coverage/
+.nyc_output/
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
