@@ -1,0 +1,6 @@
+main {
+    margin: 2px;
+    all: unset;
+    display: block; /* Opcional: mantiene el comportamiento de bloque estándar */
+    border: 33px red solid;
+}

@@ -1,0 +1,47 @@
+<div class="app-container" [class.sidebar-closed]="!isSidebarOpen">
+  
+  <!-- HEADER -->
+  <header class="main-header">
+    <button class="toggle-btn" (click)="toggleSidebar()">
+      ☰
+    </button>
+    <div class="logo">MiAplicación</div>
+    <div class="header-actions">
+      <span>Usuario</span>
+    </div>
+  </header>
+
+  <!-- SIDEBAR (MENÚ LATERAL) -->
+  <aside class="main-sidebar" [class.open]="isSidebarOpen">
+    <nav class="sidebar-nav">
+      <ul>
+        <li>
+          <a routerLink="/dashboard" routerLinkActive="active" (click)="closeSidebarOnMobile()">
+            📊 Dashboard
+          </a>
+        </li>
+        <li>
+          <a routerLink="/episodes" routerLinkActive="active" (click)="closeSidebarOnMobile()">
+            👥 Episodios
+          </a>
+        </li>
+        <li>
+          <a routerLink="/characters" routerLinkActive="active" (click)="closeSidebarOnMobile()">
+            🎭 Personajes
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </aside>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="main-content">
+    <router-outlet></router-outlet>
+  </main>
+
+  <!-- OVERLAY PARA MÓVILES (Cierra el menú al tocar fuera) -->
+  @if (isSidebarOpen) {
+    <div class="sidebar-overlay" (click)="toggleSidebar()"></div>
+  }
+
+</div>

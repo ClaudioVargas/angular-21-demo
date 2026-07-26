@@ -1,0 +1,134 @@
+:root {
+  --header-height: 60px;
+  --sidebar-width: 260px;
+  --primary-color: #2c3e50;
+  --light-bg: #f8f9fa;
+}
+
+.app-container {
+  display: grid;
+  grid-template-areas: 
+    "header header"
+    "sidebar main";
+  grid-template-columns: var(--sidebar-width) 1fr;
+  grid-template-rows: var(--header-height) 1fr;
+  min-height: 100vh;
+  transition: grid-template-columns 0.3s ease;
+}
+
+/* HEADER */
+.main-header {
+  grid-area: header;
+  background-color: white;
+  border-bottom: 1px solid #e0e0e0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--header-height);
+  z-index: 100;
+  border: 1px solid red;
+}
+
+.toggle-btn {
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  padding: 5px 10px;
+}
+
+/* SIDEBAR */
+.main-sidebar {
+  grid-area: sidebar;
+  background-color: var(--primary-color);
+  color: white;
+  position: fixed;
+  top: var(--header-height);
+  bottom: 0;
+  left: 0;
+  width: var(--sidebar-width);
+  transition: transform 0.3s ease;
+  z-index: 99;
+  border: 1px solid blue;
+}
+
+.sidebar-nav ul {
+  list-style: none;
+  padding: 20px 0;
+  margin: 0;
+}
+
+.sidebar-nav a {
+  display: block;
+  padding: 15px 25px;
+  color: #ecf0f1;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+
+.sidebar-nav a:hover, .sidebar-nav a.active {
+  background-color: #34495e;
+  border-left: 4px solid #3498db;
+}
+
+/* CONTENIDO */
+.main-content {
+  grid-area: main;
+  padding: 20px;
+  margin-top: var(--header-height);
+  margin-left: var(--sidebar-width);
+  background-color: var(--light-bg);
+  transition: margin-left 0.3s ease;
+  border: 1px solid green;
+}
+
+/* ESTADO COLAPSADO (DESKTOP) */
+.app-container.sidebar-closed {
+  grid-template-columns: 0px 1fr;
+}
+
+.app-container.sidebar-closed .main-sidebar {
+  transform: translateX(-100%);
+}
+
+.app-container.sidebar-closed .main-content {
+  margin-left: 0;
+}
+
+/* RESPONSIVIDAD (MÓVILES) */
+@media (max-width: 767px) {
+  .app-container {
+    grid-template-columns: 1fr;
+    grid-template-areas: 
+      "header"
+      "main";
+  }
+
+  .main-sidebar {
+    transform: translateX(-100%);
+    height: calc(100vh - var(--header-height));
+  }
+
+  .main-sidebar.open {
+    transform: translateX(0);
+  }
+
+  .main-content {
+    margin-left: 0 !important;
+  }
+
+  .sidebar-overlay {
+    position: fixed;
+    top: var(--header-height);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 98;
+  }
+}

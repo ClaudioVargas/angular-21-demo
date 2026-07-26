@@ -1,0 +1,184 @@
+import { Component, OnInit, signal, ViewChild } from '@angular/core';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatDialog } from '@angular/material/dialog';
+import { MatPaginator, MatPaginatorModule, PageEvent } from '@angular/material/paginator';
+import { MatTableDataSource, MatTableModule } from '@angular/material/table';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSort } from '@angular/material/sort';
+import { MatSelectChange, MatSelectModule } from '@angular/material/select';
+import { FormControl } from '@angular/forms';
+import { CommonModule } from '@angular/common';
+import { SinResultado } from '../../../../shared/sin-resultado/sin-resultado';
+import { EpisodioModel } from '../../models/episodio.model';
+import { RickandmortyService } from '../../../../services/rickandmorty.service';
+import { Dialog } from '../../../../shared/dialog/dialog';
+
+@Component({
+  selector: 'app-episodios-list',
+  imports: [
+    CommonModule,
+    MatProgressSpinnerModule,
+    MatTableModule,
+    MatPaginatorModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    SinResultado],
+  templateUrl: './episodios-list.html',
+  styleUrl: './episodios-list.css',
+})
+export class EpisodiosListComponent implements OnInit {
+
+
+  // dataSource!: MatTableDataSource<EpisodioModel>;
+  dataSource = new MatTableDataSource<EpisodioModel>([]);
+  @ViewChild(MatPaginator) paginator!: MatPaginator;
+  // @ViewChild(MatSort) sort!: MatSort;
+
+  loading = signal<boolean>(false)
+
+  displayedColumns: string[] = ['id', 'name', 'episode', 'actions'];
+
+
+
+  toppings = new FormControl();
+  temporadas!: string[]
+
+  mensajeError = "";
+
+  error = false
+  tituloSinResultados = "No se encontraron resultados"
+  subTituloSinResultados = "Parece que no hay datos para mostrar en este momento. Intenta ajustar tus filtros o recargar la página."
+  sinResusltadoTabla = "No hay datos para mostrar. Intenta ajustar tus filtros o recargar la página."
+
+
+  constructor(
+    private rickandmortingService: RickandmortyService,
+    public dialog: MatDialog
+  ) { }
+
+  ngOnInit(): void {
+    this.loading.set(true)
+    this.rickandmortingService.getEpisodios().subscribe({
+      next: (data) => {
+        data.results.forEach((el) => {
+          el.temporada = el.episode.substring(0, 3)
+        })
+        this.dataSource = new MatTableDataSource(data.results)
+        this.dataSource.paginator = this.paginator
+        this.obtenerTemporadas()
+        this.definirFiltrosTemporada()
+        this.loading.set(false)
+        this.mensajeError = "No fue posible cargar datos"
+      },
+      error: (err) => {
+        console.error('Error al cargar datos', err)
+        this.error = true
+          this.tituloSinResultados = "No se pudo cargar la pagina"
+          this.subTituloSinResultados = "Intente recargar la pagina o contacte con el administrador"
+        this.loading.set(false)
+      }
+    });
+  }
+
+  verDetalle(id: number) {
+    this.rickandmortingService.getEpisodio(id).subscribe((response) => {
+      this.openDialog(response)
+
+
+    });
+  }
+
+  openDialog(data: EpisodioModel): void {
+    let dialogRef = this.dialog.open(Dialog, {
+      width: '30%',
+      data,
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      // console.log('The dialog was closed => result =>', result);
+    });
+  }
+
+
+  length = 50;
+  pageSize = 10;
+  pageIndex = 0;
+  pageSizeOptions = [5, 10, 25];
+
+  hidePageSize = false;
+  showPageSizeOptions = true;
+  showFirstLastButtons = true;
+  disabled = false;
+
+  pageEvent: PageEvent | undefined;
+
+
+
+  setPageSizeOptions(setPageSizeOptionsInput: string) {
+    if (setPageSizeOptionsInput) {
+      this.pageSizeOptions = setPageSizeOptionsInput.split(',').map(str => +str);
+    }
+  }
+
+
+  obtenerTemporadas() {
+    // Creamos un nuevo arreglo con las 3 primeras letras
+    this.temporadas = Array.from(
+      new Set(this.dataSource.data.map(item => item.episode.substring(0, 3)))
+    );
+  }
+
+  onSelectionChange(event: MatSelectChange | Event) {
+    if (event instanceof KeyboardEvent) {
+      const filterValue = (event.target as HTMLInputElement).value;
+      this.dataSource.filter = filterValue.trim().toLowerCase();
+
+      if (this.dataSource.paginator) {
+        this.dataSource.paginator.firstPage();
+      }
+    }
+    if (event instanceof MatSelectChange) {
+
+      if (event.value.length > 0) {
+        this.dataSource.filter = JSON.stringify(event.value);
+      } else {
+        this.dataSource.filter = '';
+        this.dataSource.paginator?.firstPage();
+      }
+    }
+  }
+
+
+  definirFiltrosTemporada() {
+    // 2. Sobrescribir filterPredicate
+    this.dataSource.filterPredicate = (data: EpisodioModel, filter: string) => {
+      // Si no hay filtros, mostrar todo
+      if (!filter) return true;
+      if(this.esJSONValido(filter)) {
+        const temporadasFiltro = JSON.parse(filter);
+        // Retorna true si el episodio coincide con alguna temporada seleccionada
+        if (temporadasFiltro) {
+          return temporadasFiltro.includes(data.temporada);
+        }
+      } 
+      else {
+        return data.id.toString() == filter || 
+           data.name.toLowerCase().includes(filter) || 
+           data.episode.toLowerCase().includes(filter);
+      }
+    };
+  }
+
+  esJSONValido(str: string) {
+    try {
+        JSON.parse(str);
+    } catch (e) {
+        return false; // No es JSON válido
+    }
+    return true; // Es JSON válido
+}
+}
+
+
